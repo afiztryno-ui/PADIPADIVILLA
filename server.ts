@@ -253,16 +253,25 @@ const defaultDB: DB = {
 };
 
 function readDB(): DB {
+  let db = defaultDB;
   try {
     if (fs.existsSync(DB_FILE)) {
       const data = fs.readFileSync(DB_FILE, 'utf-8');
-      return JSON.parse(data);
+      db = JSON.parse(data);
     }
   } catch (e) {
     console.error('Error reading DB:', e);
   }
-  writeDB(defaultDB);
-  return defaultDB;
+  if (db.settings && db.settings.heroImage) {
+    db.settings.heroImage = db.settings.heroImage.replace('/public/assets/', '/assets/');
+  }
+  if (db.gallery) {
+    db.gallery = db.gallery.map(g => ({
+      ...g,
+      url: g.url.replace('/public/assets/', '/assets/')
+    }));
+  }
+  return db;
 }
 
 function writeDB(db: DB) {
