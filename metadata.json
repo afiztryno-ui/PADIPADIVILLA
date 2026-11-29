@@ -1,0 +1,6 @@
+{
+  "name": "Padi Padi Villa — Property Management & Booking System",
+  "description": "Boutique paddy-view villa booking and management system in Alor Setar, Kedah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
