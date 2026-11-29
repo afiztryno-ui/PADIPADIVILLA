@@ -29,7 +29,7 @@ export default function PublicWebsite({ onOpenAdmin }: PublicWebsiteProps) {
     checkInTime: "3:00 Petang",
     checkOutTime: "12:00 Tengahhari",
     securityDeposit: 100,
-    heroImage: "/public/assets/aistudio/IMG-20261128-WA0008_093cea55.jpg",
+    heroImage: "/assets/aistudio/IMG-20261128-WA0008_093cea55.jpg",
     rules: [
       "Dilarang merokok di dalam bilik (Merokok hanya di kawasan luar yang disediakan)",
       "Menjaga kebersihan dan adab sopan sepanjang penginapan",
@@ -60,8 +60,29 @@ export default function PublicWebsite({ onOpenAdmin }: PublicWebsiteProps) {
     ]
   });
 
-  const [roomPackages, setRoomPackages] = useState<any[]>([]);
-  const [gallery, setGallery] = useState<any[]>([]);
+  const [roomPackages, setRoomPackages] = useState<any[]>([
+    { id: "pkg-1", name: "1 Bilik", rooms: 1, ratePerNight: 150, description: "Sesuai untuk pasangan atau keluarga kecil (1 bilik berhawa dingin).", active: true },
+    { id: "pkg-2", name: "2 Bilik", rooms: 2, ratePerNight: 250, description: "Sesuai untuk keluarga sederhana (2 bilik berhawa dingin).", active: true },
+    { id: "pkg-3", name: "3 Bilik", rooms: 3, ratePerNight: 300, description: "Sesuai untuk rombongan keluarga (3 bilik berhawa dingin).", active: true },
+    { id: "pkg-4", name: "4 Bilik (Seluruh Villa)", rooms: 4, ratePerNight: 400, description: "Eksklusif seluruh villa untuk privasi penuh keluarga besar.", active: true }
+  ]);
+
+  const [gallery, setGallery] = useState<any[]>([
+    { id: "g-1", url: "/assets/aistudio/IMG-20261128-WA0008_093cea55.jpg", caption: "Pemandangan kolam renang dan sawah padi", category: "Kolam & Luar" },
+    { id: "g-2", url: "/assets/aistudio/IMG-20261128-WA0012_6bd205c8.jpg", caption: "Bilik tidur utama berhawa dingin", category: "Bilik Tidur" },
+    { id: "g-3", url: "/assets/aistudio/IMG-20261128-WA0014_7400e899.jpg", caption: "Keluarga bilik tidur kedua", category: "Bilik Tidur" },
+    { id: "g-4", url: "/assets/aistudio/IMG-20261128-WA0015_422a2c94.jpg", caption: "Ruang dapur lengkap dengan Coway", category: "Dapur" },
+    { id: "g-5", url: "/assets/aistudio/IMG-20261128-WA0016_341117c1.jpg", caption: "Ruang tamu selesa dengan TV LED", category: "Ruang Tamu" },
+    { id: "g-6", url: "/assets/aistudio/IMG-20261128-WA0017_dab3120b.jpg", caption: "Kawasan parkir luas dengan garaj", category: "Luar" },
+    { id: "g-7", url: "/assets/aistudio/IMG-20261128-WA0018_7dda61b5.jpg", caption: "Bilik mandi moden dengan pemanas air", category: "Bilik Air" },
+    { id: "g-8", url: "/assets/aistudio/IMG-20261128-WA0019_8a41612e.jpg", caption: "Kolam kanak-kanak air pancut", category: "Kolam & Luar" },
+    { id: "g-9", url: "/assets/aistudio/IMG-20261128-WA0020_86121694.jpg", caption: "Kawasan BBQ luar", category: "Luar" },
+    { id: "g-10", url: "/assets/aistudio/IMG-20261128-WA0021_1b1a0d58.jpg", caption: "Bilik tidur selesa", category: "Bilik Tidur" },
+    { id: "g-11", url: "/assets/aistudio/IMG-20261128-WA0022_19a4a640.jpg", caption: "Kemudahan seterika", category: "Kemudahan" },
+    { id: "g-12", url: "/assets/aistudio/IMG-20261128-WA0023_5a67046f.jpg", caption: "Pemandangan sawah dari anjung", category: "Luar" },
+    { id: "g-13", url: "/assets/aistudio/IMG-20261128-WA0024_e3489345.jpg", caption: "Penyaman udara dan kemudahan", category: "Bilik Tidur" },
+    { id: "g-14", url: "/assets/aistudio/IMG-20261128-WA0025_cfdd4100.jpg", caption: "Bilik air bersih dan ceria", category: "Bilik Air" }
+  ]);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [activeLightboxImage, setActiveLightboxImage] = useState<string | null>(null);
   const [adminPinModal, setAdminPinModal] = useState(false);
