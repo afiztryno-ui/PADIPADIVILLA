@@ -840,6 +840,8 @@ async function startServer() {
     res.json(db.auditLogs);
   });
 
+  app.use(express.static(path.resolve(__dirname, 'public')));
+
   // Vite middleware for frontend development
   const vite = await createViteServer({
     server: { middlewareMode: true },
