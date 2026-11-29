@@ -10,6 +10,7 @@ import {
   Lock, X, ChevronRight, Menu
 } from 'lucide-react';
 import BookingModal from './BookingModal';
+import { apiFetch } from '../utils/api';
 
 interface PublicWebsiteProps {
   onOpenAdmin: () => void;
@@ -89,9 +90,9 @@ export default function PublicWebsite({ onOpenAdmin }: PublicWebsiteProps) {
   const [adminPin, setAdminPin] = useState('');
 
   useEffect(() => {
-    fetch('/api/settings').then(res => res.json()).then(setSettings).catch(console.error);
-    fetch('/api/room-packages').then(res => res.json()).then(setRoomPackages).catch(console.error);
-    fetch('/api/gallery').then(res => res.json()).then(setGallery).catch(console.error);
+    apiFetch('/api/settings').then(setSettings).catch(console.error);
+    apiFetch('/api/room-packages').then(setRoomPackages).catch(console.error);
+    apiFetch('/api/gallery').then(setGallery).catch(console.error);
   }, []);
 
   const handleAdminLoginSubmit = (e: React.FormEvent) => {

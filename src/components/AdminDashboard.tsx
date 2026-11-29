@@ -11,6 +11,7 @@ import {
   Plus, Search, Filter, Phone, MessageSquare, Download, LogOut, Pin, Clock, Check, Trash2
 } from 'lucide-react';
 import ReceiptModal from './ReceiptModal';
+import { apiFetch } from '../utils/api';
 
 interface AdminDashboardProps {
   onLogout: () => void;
@@ -58,17 +59,20 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   const [blockCheckOut, setBlockCheckOut] = useState('');
   const [blockReason, setBlockReason] = useState('');
 
-  const loadAllData = () => {
-    fetch('/api/bookings').then(res => res.json()).then(setBookings).catch(console.error);
-    fetch('/api/room-packages').then(res => res.json()).then(data => {
+  const loadAllData = async () => {
+    try {
+      setBookings(await apiFetch('/api/bookings'));
+      const data = await apiFetch('/api/room-packages');
       setRoomPackages(data);
       if (data.length > 0 && !manualPkgId) setManualPkgId(data[0].id);
-    }).catch(console.error);
-    fetch('/api/settings').then(res => res.json()).then(setSettings).catch(console.error);
-    fetch('/api/notes').then(res => res.json()).then(setNotes).catch(console.error);
-    fetch('/api/gallery').then(res => res.json()).then(setGallery).catch(console.error);
-    fetch('/api/reports').then(res => res.json()).then(setReports).catch(console.error);
-    fetch('/api/audit-logs').then(res => res.json()).then(setAuditLogs).catch(console.error);
+      setSettings(await apiFetch('/api/settings'));
+      setNotes(await apiFetch('/api/notes'));
+      setGallery(await apiFetch('/api/gallery'));
+      setReports(await apiFetch('/api/reports'));
+      setAuditLogs(await apiFetch('/api/audit-logs'));
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   useEffect(() => {
@@ -76,161 +80,166 @@ export default function AdminDashboard({ onLogout }: AdminDashboardProps) {
   }, []);
 
   const handleVerifyDeposit = async (id: string) => {
-    const res = await fetch(`/api/bookings/${id}/verify-deposit`, { method: 'POST' });
-    if (res.ok) {
+    try {
+      await apiFetch(`/api/bookings/${id}/verify-deposit`, { method: 'POST' });
       loadAllData();
       if (selectedBooking) handleSelectBooking(selectedBooking.id);
+    } catch (err) {
+      console.error(err);
     }
   };
 
   const handleRejectProof = async (id: string) => {
     const reason = prompt('Sebab penolakan resit:', 'Resit tidak jelas atau bayaran tidak diterima.');
     if (!reason) return;
-    const res = await fetch(`/api/bookings/${id}/reject-proof`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reason })
-    });
-    if (res.ok) {
+    try {
+      await apiFetch(`/api/bookings/${id}/reject-proof`, {
+        method: 'POST',
+        body: JSON.stringify({ reason })
+      });
       loadAllData();
       if (selectedBooking) handleSelectBooking(selectedBooking.id);
+    } catch (err) {
+      console.error(err);
     }
   };
 
   const handleVerifyBalance = async (id: string) => {
-    const res = await fetch(`/api/bookings/${id}/verify-balance`, { method: 'POST' });
-    if (res.ok) {
+    try {
+      await apiFetch(`/api/bookings/${id}/verify-balance`, { method: 'POST' });
       loadAllData();
       if (selectedBooking) handleSelectBooking(selectedBooking.id);
+    } catch (err) {
+      console.error(err);
     }
   };
 
   const handleRefundDeposit = async (id: string) => {
-    const res = await fetch(`/api/bookings/${id}/refund`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount: 100 })
-    });
-    if (res.ok) {
+    try {
+      await apiFetch(`/api/bookings/${id}/refund`, {
+        method: 'POST',
+        body: JSON.stringify({ amount: 100 })
+      });
       loadAllData();
       if (selectedBooking) handleSelectBooking(selectedBooking.id);
+    } catch (err) {
+      console.error(err);
     }
   };
 
   const handleUpdateStatus = async (id: string, status: string) => {
-    const res = await fetch(`/api/bookings/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status })
-    });
-    if (res.ok) {
+    try {
+      await apiFetch(`/api/bookings/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+      });
       loadAllData();
       if (selectedBooking) handleSelectBooking(selectedBooking.id);
+    } catch (err) {
+      console.error(err);
     }
   };
 
-  const handleSelectBooking = (id: string) => {
-    fetch(`/api/bookings/${id}`)
-      .then(res => res.json())
-      .then(data => {
-        setSelectedBooking(data.booking);
-        setSelectedBookingNotes(data.notes || []);
-      })
-      .catch(console.error);
+  const handleSelectBooking = async (id: string) => {
+    try {
+      const data = await apiFetch(`/api/bookings/${id}`);
+      setSelectedBooking(data.booking);
+      setSelectedBookingNotes(data.notes || []);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const handleCreateNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newNoteTitle || !newNoteBody) return;
-    const res = await fetch('/api/notes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'journal',
-        title: newNoteTitle,
-        body: newNoteBody,
-        category: newNoteCategory,
-        priority: newNotePriority,
-        dueDate: newNoteDueDate || undefined,
-        author: 'Admin'
-      })
-    });
-    if (res.ok) {
+    try {
+      await apiFetch('/api/notes', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: 'journal',
+          title: newNoteTitle,
+          body: newNoteBody,
+          category: newNoteCategory,
+          priority: newNotePriority,
+          dueDate: newNoteDueDate || undefined,
+          author: 'Admin'
+        })
+      });
       setNewNoteTitle('');
       setNewNoteBody('');
       setIsAddingNote(false);
       loadAllData();
+    } catch (err) {
+      console.error(err);
     }
   };
 
   const handleCreateBookingNote = async (bookingId: string, title: string, body: string, priority: string) => {
     if (!title || !body) return;
-    const res = await fetch('/api/notes', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        type: 'booking',
-        bookingId,
-        title,
-        body,
-        category: 'Booking',
-        priority: priority || 'Normal',
-        author: 'Admin'
-      })
-    });
-    if (res.ok) {
+    try {
+      await apiFetch('/api/notes', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: 'booking',
+          bookingId,
+          title,
+          body,
+          category: 'Booking',
+          priority: priority || 'Normal',
+          author: 'Admin'
+        })
+      });
       handleSelectBooking(bookingId);
       loadAllData();
+    } catch (err) {
+      console.error(err);
     }
   };
 
   const handleManualBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/manual-booking', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        guestName: manualName,
-        whatsapp: manualWhatsapp,
-        roomPackageId: manualPkgId,
-        checkIn: manualCheckIn,
-        checkOut: manualCheckOut,
-        notes: manualNotes
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      alert(data.error || 'Gagal membuat tempahan manual');
-    } else {
+    try {
+      await apiFetch('/api/manual-booking', {
+        method: 'POST',
+        body: JSON.stringify({
+          guestName: manualName,
+          whatsapp: manualWhatsapp,
+          roomPackageId: manualPkgId,
+          checkIn: manualCheckIn,
+          checkOut: manualCheckOut,
+          notes: manualNotes
+        })
+      });
       setIsManualModalOpen(false);
       setManualName('');
       setManualWhatsapp('');
       setManualCheckIn('');
       setManualCheckOut('');
       loadAllData();
+    } catch (err: any) {
+      alert(err.message || 'Gagal membuat tempahan manual');
     }
   };
 
   const handleBlockDatesSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch('/api/block-dates', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        checkIn: blockCheckIn,
-        checkOut: blockCheckOut,
-        reason: blockReason
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      alert(data.error || 'Gagal menyekat tarikh');
-    } else {
+    try {
+      await apiFetch('/api/block-dates', {
+        method: 'POST',
+        body: JSON.stringify({
+          checkIn: blockCheckIn,
+          checkOut: blockCheckOut,
+          reason: blockReason
+        })
+      });
       setIsBlockModalOpen(false);
       setBlockCheckIn('');
       setBlockCheckOut('');
       setBlockReason('');
       loadAllData();
+    } catch (err: any) {
+      alert(err.message || 'Gagal menyekat tarikh');
     }
   };
 

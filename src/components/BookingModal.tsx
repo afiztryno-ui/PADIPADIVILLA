@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Calendar as CalendarIcon, Users, Bed, Shield, Upload, CheckCircle2, AlertCircle, Phone, MessageSquare } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 interface RoomPackage {
   id: string;
@@ -55,8 +56,7 @@ export default function BookingModal({ isOpen, onClose, roomPackages, settings, 
 
   useEffect(() => {
     if (isOpen) {
-      fetch('/api/availability')
-        .then(res => res.json())
+      apiFetch('/api/availability')
         .then(data => {
           if (data.occupiedDates) setOccupiedDates(data.occupiedDates);
         })
@@ -98,9 +98,8 @@ export default function BookingModal({ isOpen, onClose, roomPackages, settings, 
     setAvailabilityError('');
 
     try {
-      const res = await fetch('/api/bookings', {
+      const data = await apiFetch('/api/bookings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           guestName,
           whatsapp,
@@ -113,16 +112,11 @@ export default function BookingModal({ isOpen, onClose, roomPackages, settings, 
         })
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Gagal membuat tempahan');
-      }
-
       setCreatedBooking(data);
       setStep('success');
       onBookingSuccess(data);
     } catch (err: any) {
-      setAvailabilityError(err.message);
+      setAvailabilityError(err.message || 'Gagal membuat tempahan');
     } finally {
       setLoadingAvailability(false);
     }
@@ -138,21 +132,16 @@ export default function BookingModal({ isOpen, onClose, roomPackages, settings, 
     setUploading(true);
     setUploadError('');
 
-    const formData = new FormData();
-    formData.append('proof', proofFile);
-
     try {
-      const res = await fetch(`/api/bookings/${createdBooking.id}/proof`, {
+      const data = await apiFetch(`/api/bookings/${createdBooking.id}/proof`, {
         method: 'POST',
-        body: formData
+        body: JSON.stringify({ fileName: proofFile.name })
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal memuat naik bukti');
 
       setCreatedBooking(data);
       setStep('proof');
     } catch (err: any) {
-      setUploadError(err.message);
+      setUploadError(err.message || 'Gagal memuat naik bukti');
     } finally {
       setUploading(false);
     }
